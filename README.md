@@ -5,3 +5,13 @@ Initial component extraction candidate. The CLI entrypoint is the exact existing
 Scope remains the existing explicitly permissioned run adapter; no new backend or execution capability is claimed. The dependency lock is not yet resolved, and direct vs launcher-mediated real operation parity is pending. The descriptor is metadata only, not release catalog admission.
 
 Run `cargo build` and `cargo test` to qualify the candidate and commit a Cargo-resolved lock before release. No source code was copied from private repositories.
+
+## CLI command and option reference
+
+Canonical launcher: `atto run FILE [OPTIONS]`. This candidate uses the same pinned parser with binary spelling `atto-run`. Required source path; optional `--compiler PROGRAM` and repeatable `--compiler-arg ARG`; policy options cannot be passed through raw compiler arguments.
+
+- Profiles: mutually exclusive `--release`, `--strict-aot`, `--hard-rt`; independent `--freestanding`.
+- Permissions: `--permission-check=runtime|compile` (runtime default), `--allow-all`, `--no-prompt`; scoped allow and deny pairs for read/write/net/env/run/sys/ffi/import. Bare flag means entire category; use equals for a scoped list. Denies override allows in the intended contract; backend enforcement needs separate qualification.
+- `-h/--help` and `-V/--version` come from clap.
+
+The pinned backend parser blob is 68044ed1a42385985bc83f52fd98b6a2d11ce723. Scheduler history includes `--scheduler-mode`, `--scheduler-threads`, `--scheduler-quantum`, `--scheduler-queue-bound`, `--scheduler-seed`, `--scheduler-backlog`, `--scheduler-max-catch-up`, `--clock-mode`, `--time-scale`, `--deadline-miss`; these are not accepted first-class run flags in the pinned parser and raw compiler-arg rejects them. See [central recovery #6](https://github.com/atto-lang/atto-cli-spec.md/pull/6). This documentation adds no implementation or test pass claim.
